@@ -1,10 +1,12 @@
 package dev.ossenbeck;
 
 
-import dev.ossenbeck.common.Util;
 import picocli.CommandLine;
+import picocli.CommandLine.Parameters;
 
+import java.util.List;
 import java.util.concurrent.Callable;
+import java.util.stream.IntStream;
 
 import static picocli.CommandLine.Command;
 import static picocli.CommandLine.Option;
@@ -15,12 +17,8 @@ import static picocli.CommandLine.Option;
         version = "aocrun 1.0.0",
         description = "Runs Advent of Code puzzles for specified days.")
 public class AocCli implements Callable<Integer> {
-    @Option(
-            names = {"-d", "--days"},
-            description = "Space-separated list of days to run (e.g. 1 5 12).",
-            defaultValue = "1 2 3 4 5 6 7 8 9 10 11 12"
-    )
-    private String days;
+    @Parameters(paramLabel = "DAY", description = "Days to run (default: all)")
+    private List<Integer> days = IntStream.rangeClosed(1, 12).boxed().toList();
 
     @Option(
             names = {"-e", "--error"},
@@ -31,7 +29,7 @@ public class AocCli implements Callable<Integer> {
 
     @Override
     public Integer call() {
-        for (var day : Util.parseNumbers(days)) {
+        for (var day : days) {
             try {
                 puzzleRunner.run(day);
             } catch (Exception e) {
