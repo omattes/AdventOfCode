@@ -4,7 +4,7 @@ import dev.ossenbeck.InputReader;
 import dev.ossenbeck.Solvable;
 
 import java.util.List;
-import java.util.stream.Gatherers;
+import java.util.stream.Collectors;
 
 public class Puzzle implements Solvable<Integer, Integer> {
     private final List<Barcode> barcodes;
@@ -24,10 +24,8 @@ public class Puzzle implements Solvable<Integer, Integer> {
 
     @Override
     public Integer solvePartTwo() {
-        return barcodes.stream()
-                .map(Barcode::colors)
-                .gather(Gatherers.fold(() -> "", String::concat))
-                .map(Barcode::new)
-                .mapToInt(Barcode::shortestSequenceOfInstructions).sum();
+        return new Barcode(
+                barcodes.stream().map(Barcode::colors).collect(Collectors.joining())
+        ).shortestSequenceOfInstructions();
     }
 }
